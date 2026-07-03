@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Management System | Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-vote-yea"></i></div>
+                <h1>EduVote</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active" data-section="overview"><i class="fas fa-th-large"></i> Overview</li>
+                    <li data-section="elections"><i class="fas fa-calendar-alt"></i> Elections</li>
+                    <li data-section="candidates"><i class="fas fa-user-tie"></i> Candidates</li>
+                    <li data-section="voters"><i class="fas fa-users"></i> Voters</li>
+                    <li data-section="stations"><i class="fas fa-map-marker-alt"></i> Polling Stations</li>
+                    <li data-section="results"><i class="fas fa-chart-bar"></i> Results</li>
+                    <li data-section="complaints"><i class="fas fa-exclamation-circle"></i> Complaints</li>
+                </ul>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Officer" alt="User"></div>
+                <div class="info">
+                    <span class="name">Admin Officer</span>
+                    <span class="role">Lead Administrator</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search elections, candidates...">
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn"><i class="fas fa-bell"></i></button>
+                    <button class="add-btn"><i class="fas fa-plus"></i> New Election</button>
+                </div>
+            </header>
+
+            <section id="overview" class="active">
+                <div class="page-title">
+                    <h2>Dashboard Overview</h2>
+                    <p>Welcome back! Here's the latest status of the election process.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-vote-yea"></i></div>
+                        <div class="details">
+                            <h3>Active Elections</h3>
+                            <span class="value">2</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-users"></i></div>
+                        <div class="details">
+                            <h3>Total Voters</h3>
+                            <span class="value">124,502</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-user-tie"></i></div>
+                        <div class="details">
+                            <h3>Candidates</h3>
+                            <span class="value">148</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon"><i class="fas fa-percentage"></i></div>
+                        <div class="details">
+                            <h3>Turnout Rate</h3>
+                            <span class="value">68.4%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="main-grid">
+                    <div class="card recent-elections">
+                        <div class="card-header">
+                            <h3>Upcoming Elections</h3>
+                            <a href="#" class="view-all">View All</a>
+                        </div>
+                        <div class="election-list">
+                            <div class="election-item">
+                                <div class="date-badge">
+                                    <span class="month">NOV</span>
+                                    <span class="day">05</span>
+                                </div>
+                                <div class="info">
+                                    <h4>General Election 2026</h4>
+                                    <p>State-wide parliamentary election</p>
+                                </div>
+                                <div class="status upcoming">Upcoming</div>
+                            </div>
+                            <div class="election-item">
+                                <div class="date-badge">
+                                    <span class="month">JUN</span>
+                                    <span class="day">12</span>
+                                </div>
+                                <div class="info">
+                                    <h4>Regional Council By-Election</h4>
+                                    <p>North Central District</p>
+                                </div>
+                                <div class="status ongoing">Live</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card recent-activity">
+                        <div class="card-header">
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <ul class="activity-list">
+                            <li>
+                                <div class="dot active"></div>
+                                <div class="text">
+                                    <p>New nomination filed by <strong>Robert Chen</strong></p>
+                                    <span class="time">2 minutes ago</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="dot"></div>
+                                <div class="text">
+                                    <p>Voter registration list updated for <strong>Ward 12</strong></p>
+                                    <span class="time">1 hour ago</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="dot rejected"></div>
+                                <div class="text">
+                                    <p>Complaint filed regarding <strong>Station 45A</strong></p>
+                                    <span class="time">3 hours ago</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="elections">
+                <div class="page-title">
+                    <h2>Elections List</h2>
+                </div>
+                <!-- To be populated dynamically -->
+                <div id="elections-container"></div>
+            </section>
+            
+            <!-- Other sections placeholders -->
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

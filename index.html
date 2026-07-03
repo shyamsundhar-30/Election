@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Election Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0f0f;
+    --paper: #f5f0e8;
+    --ivory: #faf7f2;
+    --cream: #ede8dd;
+    --accent: #c0392b;
+    --accent-dark: #96281b;
+    --accent-muted: #e8d5d3;
+    --gold: #b5860d;
+    --gold-light: #f0e5c0;
+    --steel: #2c3e50;
+    --steel-mid: #4a5568;
+    --steel-light: #8a9bb0;
+    --border: #d4cfc5;
+    --border-strong: #9a9285;
+    --success: #27ae60;
+    --warning: #e67e22;
+    --danger: #c0392b;
+    --info: #2980b9;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 2px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow: 0 4px 16px rgba(0,0,0,0.10);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 260px;
+    height: 100vh;
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    border-right: 3px solid var(--accent);
+    overflow-y: auto;
+  }
+
+  .sidebar-brand {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .brand-emblem {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .brand-emblem svg { width: 22px; height: 22px; fill: white; }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    color: var(--paper);
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--steel-light);
+    margin-top: 3px;
+  }
+
+  .nav-section {
+    padding: 16px 0 8px;
+  }
+
+  .nav-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: rgba(255,255,255,0.28);
+    padding: 0 24px 6px;
+    font-weight: 500;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+    position: relative;
+  }
+
+  .nav-item:hover { color: var(--paper); background: rgba(255,255,255,0.04); }
+  .nav-item.active {
+    color: var(--paper);
+    background: rgba(192,57,43,0.18);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .nav-icon {
+    width: 16px; height: 16px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 260px;
+    min-height: 100vh;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--ivory);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .breadcrumb {
+    font-size: 12px;
+    color: var(--steel-mid);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .breadcrumb-sep { color: var(--border-strong); }
+
+  .page-title-top {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .status-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 12px;
+    background: #e8f5ee;
+    border: 1px solid #b7dfc8;
+    border-radius: 20px;
+    font-size: 11px;
+    color: #1e7a44;
+    font-weight: 500;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    background: #27ae60;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .topbar-avatar {
+    width: 32px; height: 32px;
+    background: var(--steel);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: white;
+    cursor: pointer;
+  }
+
+  /* PAGE */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-body { padding: 32px; }
+
+  .page-header {
+    margin-bottom: 28px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .page-heading {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .page-desc {
+    font-size: 13px;
+    color: var(--steel-mid);
+    margin-top: 4px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-header {
+    padding: 16px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .card-body { padding: 20px; }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .stat-card.red::before { background: var(--accent); }
+  .stat-card.gold::before { background: var(--gold); }
+  .stat-card.blue::before { background: var(--info); }
+  .stat-card.green::before { background: var(--success); }
+
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--steel-mid);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .stat-meta {
+    font-size: 11px;
+    color: var(--steel-light);
+    margin-top: 6px;
+  }
+
+  .stat-icon {
+    position: absolute;
+    right: 16px; top: 16px;
+    width: 36px; height: 36px;
+    opacity: 0.08;
+  }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    background: var(--cream);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+    font-weight: 600;
+    color: var(--steel-mid);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--cream); }
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody td {
+    padding: 10px 14px;
+    color: var(--ink);
+    vertical-align: middle;
+  }
+
+  .td-mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--steel-mid);
+  }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .badge-green { background: #d4edda; color: #155724; }
+  .badge-red { background: #f8d7da; color: #721c24; }
+  .badge-yellow { background: #fff3cd; color: #856404; }
+  .badge-blue { background: #cce5ff; color: #004085; }
+  .badge-grey { background: var(--cream); color: var(--steel-mid); }
+  .badge-gold { background: var(--gold-light); color: #7a5c00; }
+
+  /* FORMS */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .form-full { grid-column: 1 / -1; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .form-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--steel-mid);
+  }
+
+  .form-control {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 13px;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  .form-control:focus {
+    border-color: var(--steel-mid);
+    box-shadow: 0 0 0 3px rgba(44,62,80,0.08);
+  }
+
+  select.form-control { cursor: pointer; }
+
+  textarea.form-control { resize: vertical; min-height: 80px; }
+
+  .form-hint { font-size: 11px; color: var(--steel-light); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius);
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-primary:hover { background: var(--steel); }
+
+  .btn-accent {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-accent:hover { background: var(--accent-dark); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-outline:hover { background: var(--cream); }
+
+  .btn-sm { padding: 5px 10px; font-size: 10px; }
+  .btn-icon { width: 28px; height: 28px; padding: 0; justify-content: center; }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 4px;
+    background: var(--cream);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s ease;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+
+  .tab {
+    padding: 10px 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--steel-mid);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-size: 18px;
+    color: var(--steel-mid);
+    border-radius: 2px;
+    transition: background 0.15s;
+  }
+
+  .modal-close:hover { background: var(--cream); }
+
+  .modal-body { padding: 24px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 500;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 16px;
+    border-left: 3px solid var(--success);
+    font-size: 13px;
+    min-width: 260px;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn 0.3s ease;
+  }
+
+  .toast.error { border-left-color: var(--accent); }
+  .toast.warning { border-left-color: var(--gold); }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* SECTION DIVIDER */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.10em;
+    color: var(--steel-mid);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  /* RESULT CARD */
+  .result-winner {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px;
+    background: var(--gold-light);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+  }
+
+  .winner-badge {
+    width: 48px; height: 48px;
+    background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--steel-light);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-text { font-size: 14px; }
+
+  /* CANDIDATE PHOTO */
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+
+  .avatar-red { background: #f8d7da; color: var(--accent); }
+  .avatar-blue { background: #cce5ff; color: #004085; }
+  .avatar-green { background: #d4edda; color: #155724; }
+  .avatar-gold { background: var(--gold-light); color: #7a5c00; }
+
+  /* CHART BAR */
+  .chart-bar-wrap { display: flex; flex-direction: column; gap: 10px; }
+
+  .chart-bar-row {
+    display: grid; grid-template-columns: 140px 1fr 60px; align-items: center; gap: 12px;
+  }
+
+  .chart-bar-label { font-size: 12px; font-weight: 500; color: var(--ink); }
+  .chart-bar-track { height: 8px; background: var(--cream); border-radius: 2px; overflow: hidden; }
+  .chart-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+  .chart-bar-val { font-size: 12px; font-weight: 600; font-family: var(--font-mono); text-align: right; }
+
+  /* TIMELINE */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+
+  .timeline-item {
+    display: flex; gap: 16px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+
+  .timeline-item:last-child { padding-bottom: 0; }
+
+  .timeline-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .timeline-item:not(:last-child) .timeline-dot::after {
+    content: '';
+    position: absolute;
+    top: 12px; left: 5px;
+    width: 2px;
+    height: calc(100% + 8px);
+    background: var(--border);
+  }
+
+  .timeline-dot.done { background: var(--success); }
+  .timeline-dot.active { background: var(--accent); }
+  .timeline-dot.pending { background: var(--border); }
+
+  .timeline-content { flex: 1; }
+  .timeline-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .timeline-meta { font-size: 11px; color: var(--steel-light); margin-top: 2px; }
+
+  /* TAG */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--steel-mid);
+    border-radius: 2px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .search-input {
+    padding: 7px 12px 7px 32px;
+    border: 1px solid var(--border);
+    background: var(--ivory);
+    font-family: var(--font-body);
+    font-size: 12px;
+    border-radius: var(--radius);
+    outline: none;
+    width: 220px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a9bb0' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 10px center;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--steel-mid); }
+
+  /* COMPLAINT STATUS */
+  .complaint-card {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    background: var(--ivory);
+    transition: box-shadow 0.2s;
+  }
+
+  .complaint-card:hover { box-shadow: var(--shadow); }
+
+  .complaint-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .complaint-id { font-family: var(--font-mono); font-size: 10px; color: var(--steel-light); }
+  .complaint-desc { font-size: 13px; color: var(--steel-mid); margin-top: 6px; line-height: 1.5; }
+
+  /* AUDIT */
+  .audit-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .audit-row:last-child { border-bottom: none; }
+
+  .audit-icon {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    background: var(--cream);
+  }
+
+  .decorative-rule {
+    display: flex; align-items: center; gap: 12px;
+    margin: 8px 0 20px;
+  }
+
+  .decorative-rule::before, .decorative-rule::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .decorative-diamond {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* DASHBOARD ACTIVITY */
+  .activity-list { display: flex; flex-direction: column; }
+
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .activity-text { font-size: 13px; color: var(--ink); }
+  .activity-time { font-size: 11px; color: var(--steel-light); margin-top: 2px; }
+
+  /* MAP PLACEHOLDER */
+  .map-placeholder {
+    background: var(--cream);
+    border: 1px dashed var(--border-strong);
+    height: 180px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px;
+    color: var(--steel-light);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-emblem">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.18L20 8v8.18L12 20.18 4 16.18V8l8-3.82z"/></svg>
+    </div>
+    <div class="brand-title">Election Management<br>System</div>
+    <div class="brand-sub">UCS3402 · SSN CE</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="navigate('dashboard', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Geographic</div>
+    <div class="nav-item" onclick="navigate('zones', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Zones
+    </div>
+    <div class="nav-item" onclick="navigate('constituencies', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      Constituencies
+    </div>
+    <div class="nav-item" onclick="navigate('polling', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Polling Stations
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">People</div>
+    <div class="nav-item" onclick="navigate('voters', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Voters
+      <span class="nav-badge">847</span>
+    </div>
+    <div class="nav-item" onclick="navigate('candidates', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/><path d="M12 12v9"/><path d="M8 16l4-4 4 4"/></svg>
+      Candidates
+    </div>
+    <div class="nav-item" onclick="navigate('parties', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+      Political Parties
+    </div>
+    <div class="nav-item" onclick="navigate('staff', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      Staff & Observers
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Elections</div>
+    <div class="nav-item" onclick="navigate('elections', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Elections
+    </div>
+    <div class="nav-item" onclick="navigate('nominations', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Nominations
+    </div>
+    <div class="nav-item" onclick="navigate('voting', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Voting Records
+    </div>
+    <div class="nav-item" onclick="navigate('results', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Results
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Compliance</div>
+    <div class="nav-item" onclick="navigate('complaints', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Complaints
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="navigate('audit', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+      Audit Reports
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    UCS3402 · DBMS Project 2025–26
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">
+        <span>EMS</span>
+        <span class="breadcrumb-sep">›</span>
+        <span class="page-title-top" id="topbar-title">Dashboard</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-chip">
+        <div class="status-dot"></div>
+        System Active
+      </div>
+      <div class="topbar-avatar" title="Admin">AD</div>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Dashboard</div>
+          <div class="page-desc">Election Management System Overview · General Election 2025</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-new-election')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Election
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card red">
+          <div class="stat-label">Registered Voters</div>
+          <div class="stat-value">847</div>
+          <div class="stat-meta">Across 12 constituencies</div>
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-label">Candidates Filed</div>
+          <div class="stat-value">48</div>
+          <div class="stat-meta">32 approved, 16 pending</div>
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Polling Stations</div>
+          <div class="stat-value">24</div>
+          <div class="stat-meta">22 active, 2 under maintenance</div>
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Elections Scheduled</div>
+          <div class="stat-value">3</div>
+          <div class="stat-meta">1 ongoing, 2 upcoming</div>
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Active Election -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Active Election Status</div>
+            <span class="badge badge-green">Ongoing</span>
+          </div>
+          <div class="card-body">
+            <div style="font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 4px;">General Assembly Election 2025</div>
+            <div style="font-size: 12px; color: var(--steel-mid); margin-bottom: 16px;">Election ID: EL-2025-001 · Tamil Nadu State</div>
+            <div class="timeline">
+              <div class="timeline-item">
+                <div class="timeline-dot done"></div>
+                <div class="timeline-content">
+                  <div class="timeline-label">Voter Registration</div>
+                  <div class="timeline-meta">Completed · Jan 15 – Feb 28, 2025</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot done"></div>
+                <div class="timeline-content">
+                  <div class="timeline-label">Nomination Filing</div>
+                  <div class="timeline-meta">Completed · Mar 1 – Mar 20, 2025</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot active"></div>
+                <div class="timeline-content">
+                  <div class="timeline-label">Voting in Progress</div>
+                  <div class="timeline-meta">Apr 5 – Apr 15, 2025 · Active Now</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot pending"></div>
+                <div class="timeline-content">
+                  <div class="timeline-label">Vote Counting</div>
+                  <div class="timeline-meta">Apr 20, 2025 · Scheduled</div>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <div class="timeline-dot pending"></div>
+                <div class="timeline-content">
+                  <div class="timeline-label">Result Declaration</div>
+                  <div class="timeline-meta">Apr 22, 2025 · Scheduled</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <!-- Turnout -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Voter Turnout by Constituency</div>
+              <button class="btn btn-sm btn-outline">View All</button>
+            </div>
+            <div class="card-body">
+              <div class="chart-bar-wrap">
+                <div class="chart-bar-row">
+                  <div class="chart-bar-label">Chennai Central</div>
+                  <div class="chart-bar-track"><div class="chart-bar-fill" style="width:72%; background: var(--accent);"></div></div>
+                  <div class="chart-bar-val" style="color: var(--accent);">72%</div>
+                </div>
+                <div class="chart-bar-row">
+                  <div class="chart-bar-label">Tambaram</div>
+                  <div class="chart-bar-track"><div class="chart-bar-fill" style="width:65%; background: var(--gold);"></div></div>
+                  <div class="chart-bar-val" style="color: var(--gold);">65%</div>
+                </div>
+                <div class="chart-bar-row">
+                  <div class="chart-bar-label">Sholinganallur</div>
+                  <div class="chart-bar-track"><div class="chart-bar-fill" style="width:58%; background: var(--info);"></div></div>
+                  <div class="chart-bar-val" style="color: var(--info);">58%</div>
+                </div>
+                <div class="chart-bar-row">
+                  <div class="chart-bar-label">Velachery</div>
+                  <div class="chart-bar-track"><div class="chart-bar-fill" style="width:81%; background: var(--success);"></div></div>
+                  <div class="chart-bar-val" style="color: var(--success);">81%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recent Activity</div>
+            </div>
+            <div class="card-body" style="padding-top: 4px; padding-bottom: 4px;">
+              <div class="activity-list">
+                <div class="activity-item">
+                  <div class="activity-dot" style="background: var(--success);"></div>
+                  <div>
+                    <div class="activity-text">Voter V-00847 registered in Velachery</div>
+                    <div class="activity-time">2 minutes ago</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot" style="background: var(--info);"></div>
+                  <div>
+                    <div class="activity-text">Nomination NOM-048 approved for Tambaram</div>
+                    <div class="activity-time">14 minutes ago</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot" style="background: var(--warning);"></div>
+                  <div>
+                    <div class="activity-text">Complaint CMP-003 filed at Station PS-12</div>
+                    <div class="activity-time">1 hour ago</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot" style="background: var(--accent);"></div>
+                  <div>
+                    <div class="activity-text">Audit Report RPT-007 generated for EL-2024-002</div>
+                    <div class="activity-time">3 hours ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ZONES ═══ -->
+  <div class="page" id="page-zones">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Zones</div>
+          <div class="page-desc">Geographic hierarchy management — National, State, District</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-zone')">+ Add Zone</button>
+      </div>
+      <div class="card">
+        <div class="filter-bar">
+          <input class="search-input" type="text" placeholder="Search zones…" oninput="filterTable(this, 'zones-table')">
+          <select class="form-control" style="width:160px;">
+            <option>All Types</option>
+            <option>National</option>
+            <option>State</option>
+            <option>District</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="zones-table">
+            <thead>
+              <tr><th>Zone ID</th><th>Zone Name</th><th>Type</th><th>Parent Zone</th><th>Constituencies</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-mono">Z-001</td><td><strong>India</strong></td><td><span class="badge badge-red">National</span></td><td>—</td><td>28</td><td><button class="btn btn-sm btn-outline" onclick="showToast('Zone details loaded')">View</button></td></tr>
+              <tr><td class="td-mono">Z-002</td><td><strong>Tamil Nadu</strong></td><td><span class="badge badge-blue">State</span></td><td>India</td><td>12</td><td><button class="btn btn-sm btn-outline" onclick="showToast('Zone details loaded')">View</button></td></tr>
+              <tr><td class="td-mono">Z-003</td><td><strong>Chennai District</strong></td><td><span class="badge badge-gold">District</span></td><td>Tamil Nadu</td><td>4</td><td><button class="btn btn-sm btn-outline" onclick="showToast('Zone details loaded')">View</button></td></tr>
+              <tr><td class="td-mono">Z-004</td><td><strong>Chengalpattu District</strong></td><td><span class="badge badge-gold">District</span></td><td>Tamil Nadu</td><td>3</td><td><button class="btn btn-sm btn-outline" onclick="showToast('Zone details loaded')">View</button></td></tr>
+              <tr><td class="td-mono">Z-005</td><td><strong>Kanchipuram District</strong></td><td><span class="badge badge-gold">District</span></td><td>Tamil Nadu</td><td>3</td><td><button class="btn btn-sm btn-outline" onclick="showToast('Zone details loaded')">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CONSTITUENCIES ═══ -->
+  <div class="page" id="page-constituencies">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Constituencies</div>
+          <div class="page-desc">Electoral divisions — General and Reserved</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-constituency')">+ Add Constituency</button>
+      </div>
+      <div class="card">
+        <div class="filter-bar">
+          <input class="search-input" type="text" placeholder="Search constituencies…" oninput="filterTable(this, 'const-table')">
+          <select class="form-control" style="width:160px;">
+            <option>All Types</option>
+            <option>General</option>
+            <option>Reserved (SC)</option>
+            <option>Reserved (ST)</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="const-table">
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Type</th><th>Zone</th><th>Municipalities</th><th>Voters</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-mono">C-001</td><td><strong>Chennai Central</strong></td><td><span class="badge badge-blue">General</span></td><td>Chennai District</td><td>3</td><td>68,420</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td class="td-mono">C-002</td><td><strong>Tambaram</strong></td><td><span class="badge badge-blue">General</span></td><td>Chengalpattu</td><td>4</td><td>52,180</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td class="td-mono">C-003</td><td><strong>Sholinganallur</strong></td><td><span class="badge badge-yellow">Reserved (SC)</span></td><td>Chennai District</td><td>2</td><td>41,900</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td class="td-mono">C-004</td><td><strong>Velachery</strong></td><td><span class="badge badge-blue">General</span></td><td>Chennai District</td><td>3</td><td>59,340</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td class="td-mono">C-005</td><td><strong>Sriperumbudur</strong></td><td><span class="badge badge-blue">General</span></td><td>Kanchipuram</td><td>2</td><td>38,760</td><td><span class="badge badge-green">Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ POLLING STATIONS ═══ -->
+  <div class="page" id="page-polling">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Polling Stations</div>
+          <div class="page-desc">Physical voting locations and ward subdivisions</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-station')">+ Add Station</button>
+      </div>
+      <div class="grid-2" style="margin-bottom: 20px;">
+        <div class="card">
+          <div class="card-body" style="padding: 16px;">
+            <div class="map-placeholder">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Station locations map</span>
+              <span style="font-size:11px">24 stations across 12 constituencies</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Station Status Summary</div></div>
+          <div class="card-body">
+            <div class="chart-bar-wrap">
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">Active</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:91.6%; background: var(--success);"></div></div>
+                <div class="chart-bar-val">22</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">Maintenance</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:8.3%; background: var(--warning);"></div></div>
+                <div class="chart-bar-val">2</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">Closed</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:0%; background: var(--accent);"></div></div>
+                <div class="chart-bar-val">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="filter-bar">
+          <input class="search-input" type="text" placeholder="Search stations…" oninput="filterTable(this, 'stations-table')">
+          <select class="form-control" style="width:160px;">
+            <option>All Statuses</option>
+            <option>Active</option>
+            <option>Under Maintenance</option>
+            <option>Closed</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="stations-table">
+            <thead>
+              <tr><th>Station ID</th><th>Name</th><th>Address</th><th>Municipality</th><th>Wards</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-mono">PS-001</td><td><strong>Gandhi Nagar Booth A</strong></td><td>12 Gandhi St, Chennai</td><td>Chennai Corp</td><td>3</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Station PS-001 loaded')">View</button></td></tr>
+              <tr><td class="td-mono">PS-002</td><td><strong>Anna Salai Primary School</strong></td><td>45 Anna Salai, Chennai</td><td>Chennai Corp</td><td>4</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Station PS-002 loaded')">View</button></td></tr>
+              <tr><td class="td-mono">PS-003</td><td><strong>Tambaram Municipal Hall</strong></td><td>7 Municipality Rd, Tambaram</td><td>Tambaram Mun.</td><td>2</td><td><span class="badge badge-yellow">Maintenance</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Station PS-003 loaded')">View</button></td></tr>
+              <tr><td class="td-mono">PS-004</td><td><strong>Velachery Govt School</strong></td><td>3 Velachery Main Rd</td><td>Velachery Corp</td><td>3</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Station PS-004 loaded')">View</button></td></tr>
+              <tr><td class="td-mono">PS-005</td><td><strong>Sholinganallur Comm. Hall</strong></td><td>22 IT Expy, Sholinganallur</td><td>Sholinganallur</td><td>2</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Station PS-005 loaded')">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ VOTERS ═══ -->
+  <div class="page" id="page-voters">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Voter Registry</div>
+          <div class="page-desc">Registered voter management and verification</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-voter')">+ Register Voter</button>
+      </div>
+      <div class="stats-grid" style="grid-template-columns: repeat(3,1fr);">
+        <div class="stat-card blue">
+          <div class="stat-label">Total Registered</div>
+          <div class="stat-value">847</div>
+          <div class="stat-meta">All constituencies</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Approved</div>
+          <div class="stat-value">792</div>
+          <div class="stat-meta">93.5% approval rate</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-label">Pending / Rejected</div>
+          <div class="stat-value">55</div>
+          <div class="stat-meta">42 pending, 13 rejected</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="filter-bar">
+          <input class="search-input" type="text" placeholder="Search voters…" oninput="filterTable(this, 'voters-table')">
+          <select class="form-control" style="width:160px;">
+            <option>All Statuses</option>
+            <option>Approved</option>
+            <option>Pending</option>
+            <option>Rejected</option>
+          </select>
+          <select class="form-control" style="width:180px;">
+            <option>All Constituencies</option>
+            <option>Chennai Central</option>
+            <option>Tambaram</option>
+            <option>Velachery</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="voters-table">
+            <thead>
+              <tr><th>Voter ID</th><th>Name</th><th>National ID</th><th>Constituency</th><th>Reg. Date</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-mono">V-00001</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-blue">RK</div>Rajesh Kumar</div></td>
+                <td class="td-mono">XXXX-XXXX-1234</td><td>Chennai Central</td><td>Jan 20, 2025</td>
+                <td><span class="badge badge-green">Approved</span></td>
+                <td><button class="btn btn-sm btn-outline" onclick="showToast('Voter profile loaded')">View</button></td>
+              </tr>
+              <tr>
+                <td class="td-mono">V-00002</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-red">PM</div>Priya Meenakshi</div></td>
+                <td class="td-mono">XXXX-XXXX-5678</td><td>Velachery</td><td>Feb 3, 2025</td>
+                <td><span class="badge badge-green">Approved</span></td>
+                <td><button class="btn btn-sm btn-outline" onclick="showToast('Voter profile loaded')">View</button></td>
+              </tr>
+              <tr>
+                <td class="td-mono">V-00003</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-gold">SK</div>Suresh Krishnan</div></td>
+                <td class="td-mono">XXXX-XXXX-9012</td><td>Tambaram</td><td>Feb 18, 2025</td>
+                <td><span class="badge badge-yellow">Pending</span></td>
+                <td><div style="display:flex;gap:4px;"><button class="btn btn-sm btn-accent" onclick="showToast('Voter V-00003 approved', 'success')">Approve</button><button class="btn btn-sm btn-outline" onclick="showToast('Voter V-00003 rejected', 'error')">Reject</button></div></td>
+              </tr>
+              <tr>
+                <td class="td-mono">V-00004</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-green">LD</div>Lakshmi Devi</div></td>
+                <td class="td-mono">XXXX-XXXX-3456</td><td>Sholinganallur</td><td>Feb 22, 2025</td>
+                <td><span class="badge badge-green">Approved</span></td>
+                <td><button class="btn btn-sm btn-outline" onclick="showToast('Voter profile loaded')">View</button></td>
+              </tr>
+              <tr>
+                <td class="td-mono">V-00005</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-red">MR</div>Murugan Raj</div></td>
+                <td class="td-mono">XXXX-XXXX-7890</td><td>Sriperumbudur</td><td>Mar 1, 2025</td>
+                <td><span class="badge badge-red">Rejected</span></td>
+                <td><button class="btn btn-sm btn-outline" onclick="showToast('Voter profile loaded')">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CANDIDATES ═══ -->
+  <div class="page" id="page-candidates">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Candidates</div>
+          <div class="page-desc">Contesting candidates and their affiliations</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-candidate')">+ Add Candidate</button>
+      </div>
+      <div class="card">
+        <div class="filter-bar">
+          <input class="search-input" type="text" placeholder="Search candidates…" oninput="filterTable(this, 'cand-table')">
+          <select class="form-control" style="width:160px;">
+            <option>All Parties</option>
+            <option>DMK</option>
+            <option>AIADMK</option>
+            <option>BJP</option>
+            <option>INC</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="cand-table">
+            <thead>
+              <tr><th>Candidate ID</th><th>Name</th><th>Party</th><th>Constituency</th><th>Education</th><th>Nomination</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-mono">CAND-001</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-red">AR</div><div><div style="font-weight:600;">Arumugam R.</div><div style="font-size:11px;color:var(--steel-light);">DOB: 1978-04-12</div></div></div></td>
+                <td><span class="badge badge-red">DMK</span></td><td>Chennai Central</td><td>M.A. Political Sci.</td><td><span class="badge badge-green">Approved</span></td>
+              </tr>
+              <tr>
+                <td class="td-mono">CAND-002</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-blue">VP</div><div><div style="font-weight:600;">Vijaya Priya</div><div style="font-size:11px;color:var(--steel-light);">DOB: 1982-11-03</div></div></div></td>
+                <td><span class="badge badge-gold">AIADMK</span></td><td>Chennai Central</td><td>B.E. Civil</td><td><span class="badge badge-green">Approved</span></td>
+              </tr>
+              <tr>
+                <td class="td-mono">CAND-003</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-green">SK</div><div><div style="font-weight:600;">Sundar Kannan</div><div style="font-size:11px;color:var(--steel-light);">DOB: 1975-07-22</div></div></div></td>
+                <td><span class="badge badge-blue">BJP</span></td><td>Tambaram</td><td>LL.B.</td><td><span class="badge badge-yellow">Pending</span></td>
+              </tr>
+              <tr>
+                <td class="td-mono">CAND-004</td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-gold">MN</div><div><div style="font-weight:600;">Meena Natarajan</div><div style="font-size:11px;color:var(--steel-light);">DOB: 1980-02-14</div></div></div></td>
+                <td><span class="badge badge-red">INC</span></td><td>Velachery</td><td>M.B.A.</td><td><span class="badge badge-green">Approved</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PARTIES ═══ -->
+  <div class="page" id="page-parties">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Political Parties</div>
+          <div class="page-desc">Registered political parties and alliance information</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-party')">+ Register Party</button>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Registered Parties</div><span class="badge badge-green">6 Active</span></div>
+          <div class="card-body" style="padding: 0;">
+            <table>
+              <thead><tr><th>Party ID</th><th>Name</th><th>Abbrev.</th><th>Founded</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="td-mono">P-001</td><td><strong>Dravida Munnetra Kazhagam</strong></td><td><span class="badge badge-red">DMK</span></td><td>1949</td><td><span class="badge badge-green">Registered</span></td></tr>
+                <tr><td class="td-mono">P-002</td><td><strong>All India ADMK</strong></td><td><span class="badge badge-gold">AIADMK</span></td><td>1972</td><td><span class="badge badge-green">Registered</span></td></tr>
+                <tr><td class="td-mono">P-003</td><td><strong>Bharatiya Janata Party</strong></td><td><span class="badge badge-blue">BJP</span></td><td>1980</td><td><span class="badge badge-green">Registered</span></td></tr>
+                <tr><td class="td-mono">P-004</td><td><strong>Indian National Congress</strong></td><td><span class="badge badge-blue">INC</span></td><td>1885</td><td><span class="badge badge-green">Registered</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Alliance Groupings</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="padding:14px;border:1px solid var(--border);border-radius:var(--radius);">
+                <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:var(--accent);">INDIA Alliance</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <span class="tag">DMK</span><span class="tag">INC</span><span class="tag">VCK</span><span class="tag">CPI(M)</span>
+                </div>
+              </div>
+              <div style="padding:14px;border:1px solid var(--border);border-radius:var(--radius);">
+                <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:var(--gold);">NDA Alliance</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <span class="tag">BJP</span><span class="tag">AIADMK</span><span class="tag">PMK</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STAFF & OBSERVERS ═══ -->
+  <div class="page" id="page-staff">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Staff & Observers</div>
+          <div class="page-desc">Election personnel assignments and observer accreditation</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-staff')">+ Add Staff</button>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this, 'tab-staff')">Election Staff</div>
+        <div class="tab" onclick="switchTab(this, 'tab-observers')">Observers</div>
+      </div>
+      <div class="tab-content active" id="tab-staff">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Assigned Station</th><th>Election</th><th>Contact</th></tr></thead>
+              <tbody>
+                <tr><td class="td-mono">ST-001</td><td><strong>Periasamy G.</strong></td><td><span class="badge badge-blue">Presiding Officer</span></td><td>PS-001</td><td>EL-2025-001</td><td class="td-mono">98xxxxxx01</td></tr>
+                <tr><td class="td-mono">ST-002</td><td><strong>Kavitha Rajan</strong></td><td><span class="badge badge-gold">Counting Officer</span></td><td>PS-002</td><td>EL-2025-001</td><td class="td-mono">98xxxxxx02</td></tr>
+                <tr><td class="td-mono">ST-003</td><td><strong>Balaji Moorthy</strong></td><td><span class="badge badge-blue">Presiding Officer</span></td><td>PS-004</td><td>EL-2025-001</td><td class="td-mono">98xxxxxx03</td></tr>
+                <tr><td class="td-mono">ST-004</td><td><strong>Usha Krishnan</strong></td><td><span class="badge badge-grey">Support Staff</span></td><td>PS-003</td><td>EL-2025-001</td><td class="td-mono">98xxxxxx04</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-observers">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Observer ID</th><th>Name</th><th>Organization</th><th>Accreditation No.</th><th>Assigned Station</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="td-mono">OB-001</td><td><strong>Dr. Anand Verma</strong></td><td>Election Commission of India</td><td class="td-mono">ECI-2025-4421</td><td>PS-001, PS-002</td><td><span class="badge badge-green">Accredited</span></td></tr>
+                <tr><td class="td-mono">OB-002</td><td><strong>Smt. Rekha Pillai</strong></td><td>National Election Watch</td><td class="td-mono">NEW-2025-0198</td><td>PS-004</td><td><span class="badge badge-green">Accredited</span></td></tr>
+                <tr><td class="td-mono">OB-003</td><td><strong>Mr. Thomas George</strong></td><td>Transparency International</td><td class="td-mono">TI-2025-0077</td><td>PS-005</td><td><span class="badge badge-yellow">Pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ELECTIONS ═══ -->
+  <div class="page" id="page-elections">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Elections</div>
+          <div class="page-desc">Election scheduling, configuration and status</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-new-election')">+ Create Election</button>
+      </div>
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="card">
+          <div style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span class="badge badge-green">Ongoing</span>
+              <span class="td-mono" style="font-size:10px;">EL-2025-001</span>
+            </div>
+            <div style="font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:4px;">General Assembly 2025</div>
+            <div style="font-size:11px;color:var(--steel-mid);margin-bottom:14px;">General Election · Apr 5–15, 2025</div>
+            <hr style="border-color:var(--border);margin-bottom:12px;">
+            <div style="font-size:11px;color:var(--steel-mid);display:flex;flex-direction:column;gap:4px;">
+              <div>Nominations: <strong>Mar 1–20</strong></div>
+              <div>Constituencies: <strong>12</strong></div>
+              <div>Candidates: <strong>48 filed</strong></div>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:6px;">
+              <button class="btn btn-sm btn-outline" onclick="navigate('results', document.querySelector('.nav-item:nth-of-type(12)'))">Results</button>
+              <button class="btn btn-sm btn-outline" onclick="showToast('Election details loaded')">Details</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span class="badge badge-blue">Upcoming</span>
+              <span class="td-mono" style="font-size:10px;">EL-2025-002</span>
+            </div>
+            <div style="font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:4px;">Local Body Election</div>
+            <div style="font-size:11px;color:var(--steel-mid);margin-bottom:14px;">By-Election · Jun 20, 2025</div>
+            <hr style="border-color:var(--border);margin-bottom:12px;">
+            <div style="font-size:11px;color:var(--steel-mid);display:flex;flex-direction:column;gap:4px;">
+              <div>Nominations open: <strong>May 10</strong></div>
+              <div>Constituencies: <strong>3</strong></div>
+              <div>Candidates: <strong>TBD</strong></div>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:6px;">
+              <button class="btn btn-sm btn-accent" onclick="showToast('Election EL-2025-002 activated')">Activate</button>
+              <button class="btn btn-sm btn-outline" onclick="showToast('Election details loaded')">Details</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span class="badge badge-grey">Completed</span>
+              <span class="td-mono" style="font-size:10px;">EL-2024-003</span>
+            </div>
+            <div style="font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:4px;">Lok Sabha 2024</div>
+            <div style="font-size:11px;color:var(--steel-mid);margin-bottom:14px;">General Election · Apr 19, 2024</div>
+            <hr style="border-color:var(--border);margin-bottom:12px;">
+            <div style="font-size:11px;color:var(--steel-mid);display:flex;flex-direction:column;gap:4px;">
+              <div>Total votes cast: <strong>61,420</strong></div>
+              <div>Constituencies: <strong>8</strong></div>
+              <div>Turnout: <strong>74.3%</strong></div>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:6px;">
+              <button class="btn btn-sm btn-outline" onclick="showToast('Historical results loaded')">Archive</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ NOMINATIONS ═══ -->
+  <div class="page" id="page-nominations">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Nominations</div>
+          <div class="page-desc">Nomination filing, scrutiny and approval workflow</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-nomination')">+ File Nomination</button>
+      </div>
+      <div class="card">
+        <div class="filter-bar">
+          <input class="search-input" type="text" placeholder="Search nominations…" oninput="filterTable(this, 'nom-table')">
+          <select class="form-control" style="width:160px;">
+            <option>All Statuses</option>
+            <option>Pending</option>
+            <option>Approved</option>
+            <option>Rejected</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="nom-table">
+            <thead>
+              <tr><th>Nom. ID</th><th>Candidate</th><th>Election</th><th>Constituency</th><th>Submitted</th><th>Reviewed By</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="td-mono">NOM-001</td><td><strong>Arumugam R.</strong></td><td>EL-2025-001</td><td>Chennai Central</td><td>Mar 5, 2025</td><td>ST-001</td><td><span class="badge badge-green">Approved</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Nomination details loaded')">View</button></td></tr>
+              <tr><td class="td-mono">NOM-002</td><td><strong>Vijaya Priya</strong></td><td>EL-2025-001</td><td>Chennai Central</td><td>Mar 7, 2025</td><td>ST-001</td><td><span class="badge badge-green">Approved</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Nomination details loaded')">View</button></td></tr>
+              <tr><td class="td-mono">NOM-003</td><td><strong>Sundar Kannan</strong></td><td>EL-2025-001</td><td>Tambaram</td><td>Mar 12, 2025</td><td>ST-002</td><td><span class="badge badge-yellow">Pending</span></td>
+                <td><div style="display:flex;gap:4px;">
+                  <button class="btn btn-sm btn-accent" onclick="showToast('Nomination NOM-003 approved', 'success')">Approve</button>
+                  <button class="btn btn-sm btn-outline" onclick="openModal('modal-reject')">Reject</button>
+                </div></td>
+              </tr>
+              <tr><td class="td-mono">NOM-004</td><td><strong>Meena Natarajan</strong></td><td>EL-2025-001</td><td>Velachery</td><td>Mar 14, 2025</td><td>ST-003</td><td><span class="badge badge-green">Approved</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Nomination details loaded')">View</button></td></tr>
+              <tr><td class="td-mono">NOM-005</td><td><strong>Rajan Pillai</strong></td><td>EL-2025-001</td><td>Velachery</td><td>Mar 18, 2025</td><td>ST-003</td><td><span class="badge badge-red">Rejected</span></td><td><button class="btn btn-sm btn-outline" onclick="showToast('Rejection reason: incomplete documents')">Reason</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ VOTING RECORDS ═══ -->
+  <div class="page" id="page-voting">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Voting Records</div>
+          <div class="page-desc">Vote cast log — voter identity preserved, choice anonymous</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-vote')">+ Record Vote</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Turnout Summary — EL-2025-001</div></div>
+          <div class="card-body">
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                <span>Overall Turnout</span><strong>68.4%</strong>
+              </div>
+              <div class="progress-bar" style="height:8px;"><div class="progress-fill" style="width:68.4%; background:var(--accent);"></div></div>
+            </div>
+            <div class="chart-bar-wrap">
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">PS-001 Gandhi Nagar</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:72%; background:var(--info);"></div></div>
+                <div class="chart-bar-val">72%</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">PS-002 Anna Salai</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:65%; background:var(--info);"></div></div>
+                <div class="chart-bar-val">65%</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">PS-004 Velachery</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:81%; background:var(--success);"></div></div>
+                <div class="chart-bar-val">81%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Vote Count per Candidate</div><span class="badge badge-yellow">Preliminary</span></div>
+          <div class="card-body">
+            <div class="chart-bar-wrap">
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">Arumugam R. (DMK)</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:44%; background:var(--accent);"></div></div>
+                <div class="chart-bar-val" style="color:var(--accent);">12,840</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">Vijaya Priya (ADMK)</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:32%; background:var(--gold);"></div></div>
+                <div class="chart-bar-val" style="color:var(--gold);">9,310</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">Sundar Kannan (BJP)</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:14%; background:var(--info);"></div></div>
+                <div class="chart-bar-val" style="color:var(--info);">4,080</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-bar-label">Others</div>
+                <div class="chart-bar-track"><div class="chart-bar-fill" style="width:10%; background:var(--steel-light);"></div></div>
+                <div class="chart-bar-val">2,910</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Voting Log</div><span style="font-size:11px;color:var(--steel-light);">Vote choices are never recorded — voter privacy maintained</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Record ID</th><th>Voter ID</th><th>Election</th><th>Station</th><th>Timestamp</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="td-mono">VR-00001</td><td class="td-mono">V-00001</td><td>EL-2025-001</td><td>PS-001</td><td>Apr 5, 2025 09:12</td><td><span class="badge badge-green">Recorded</span></td></tr>
+              <tr><td class="td-mono">VR-00002</td><td class="td-mono">V-00002</td><td>EL-2025-001</td><td>PS-004</td><td>Apr 5, 2025 09:28</td><td><span class="badge badge-green">Recorded</span></td></tr>
+              <tr><td class="td-mono">VR-00003</td><td class="td-mono">V-00004</td><td>EL-2025-001</td><td>PS-005</td><td>Apr 5, 2025 10:05</td><td><span class="badge badge-green">Recorded</span></td></tr>
+              <tr><td class="td-mono">VR-00004</td><td class="td-mono">V-00001</td><td>EL-2025-001</td><td>PS-001</td><td>Apr 5, 2025 10:44</td><td><span class="badge badge-red">Duplicate — Blocked</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RESULTS ═══ -->
+  <div class="page" id="page-results">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Election Results</div>
+          <div class="page-desc">Declared results per constituency — General Assembly 2025</div>
+        </div>
+        <button class="btn btn-outline" onclick="showToast('Exporting result report…', 'success')">Export Report</button>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div class="result-winner">
+          <div class="winner-badge">🏆</div>
+          <div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);margin-bottom:4px;">Chennai Central — Winner</div>
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:700;">Arumugam R.</div>
+            <div style="font-size:12px;color:var(--steel-mid);margin-top:2px;">DMK · 12,840 votes · Margin: 3,530</div>
+          </div>
+          <div style="margin-left:auto;text-align:right;">
+            <div style="font-size:11px;color:var(--steel-mid);">Total Votes Cast</div>
+            <div style="font-family:var(--font-display);font-size:22px;font-weight:700;">29,140</div>
+            <div style="font-size:11px;color:var(--steel-mid);">Valid: 28,910 · Spoiled: 230</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Constituency</th><th>Winner</th><th>Party</th><th>Votes (Winner)</th><th>Runner-up</th><th>Margin</th><th>Total Cast</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Chennai Central</strong></td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-red" style="width:24px;height:24px;font-size:9px;">AR</div>Arumugam R.</div></td>
+                <td><span class="badge badge-red">DMK</span></td><td class="td-mono">12,840</td><td>Vijaya Priya (ADMK)</td><td class="td-mono" style="color:var(--success);">+3,530</td><td class="td-mono">29,140</td><td><span class="badge badge-green">Official</span></td>
+              </tr>
+              <tr>
+                <td><strong>Velachery</strong></td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-gold" style="width:24px;height:24px;font-size:9px;">MN</div>Meena Natarajan</div></td>
+                <td><span class="badge badge-red">INC</span></td><td class="td-mono">15,220</td><td>Pandian K. (BJP)</td><td class="td-mono" style="color:var(--success);">+4,120</td><td class="td-mono">34,810</td><td><span class="badge badge-green">Official</span></td>
+              </tr>
+              <tr>
+                <td><strong>Tambaram</strong></td>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar avatar-blue" style="width:24px;height:24px;font-size:9px;">RS</div>Ramasamy S.</div></td>
+                <td><span class="badge badge-gold">AIADMK</span></td><td class="td-mono">10,980</td><td>Sundar Kannan (BJP)</td><td class="td-mono" style="color:var(--success);">+1,240</td><td class="td-mono">26,440</td><td><span class="badge badge-yellow">Unofficial</span></td>
+              </tr>
+              <tr>
+                <td><strong>Sholinganallur</strong></td>
+                <td colspan="6" style="color:var(--steel-light);font-size:12px;">⏳ Counting in progress…</td>
+                <td><span class="badge badge-yellow">Pending</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ COMPLAINTS ═══ -->
+  <div class="page" id="page-complaints">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Complaints</div>
+          <div class="page-desc">Election grievances, irregularity reports and resolutions</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-complaint')">+ File Complaint</button>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+        <div class="stat-card red"><div class="stat-label">Open</div><div class="stat-value">3</div><div class="stat-meta">Awaiting review</div></div>
+        <div class="stat-card gold"><div class="stat-label">In Progress</div><div class="stat-value">1</div><div class="stat-meta">Being investigated</div></div>
+        <div class="stat-card green"><div class="stat-label">Resolved</div><div class="stat-value">7</div><div class="stat-meta">Closed this election</div></div>
+      </div>
+
+      <div class="complaint-card">
+        <div class="complaint-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="badge badge-red">Open</span>
+              <span class="badge badge-grey">Fraud</span>
+              <span class="complaint-id">CMP-003 · Filed: Apr 5, 2025 14:22</span>
+            </div>
+            <div style="font-weight:600;font-size:14px;">Alleged duplicate voter attempt at PS-012</div>
+          </div>
+          <button class="btn btn-sm btn-accent" onclick="showToast('Complaint CMP-003 assigned for investigation', 'success')">Investigate</button>
+        </div>
+        <div class="complaint-desc">Voter V-00001 attempted to cast a second ballot at PS-012 after already voting at PS-001. System blocked the duplicate. Filed by presiding officer ST-001.</div>
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <span class="tag">EL-2025-001</span>
+          <span class="tag">Chennai Central</span>
+          <span class="tag">PS-012</span>
+        </div>
+      </div>
+
+      <div class="complaint-card">
+        <div class="complaint-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="badge badge-yellow">In Progress</span>
+              <span class="badge badge-grey">Irregularity</span>
+              <span class="complaint-id">CMP-002 · Filed: Apr 5, 2025 11:45</span>
+            </div>
+            <div style="font-weight:600;font-size:14px;">Unauthorized person near ballot boxes at PS-004</div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="showToast('Complaint CMP-002 details loaded')">View</button>
+        </div>
+        <div class="complaint-desc">An unauthorized individual was observed lingering near ballot storage area at PS-004. Observer OB-001 filed this report. Under investigation by ST-003.</div>
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <span class="tag">EL-2025-001</span>
+          <span class="tag">Velachery</span>
+        </div>
+      </div>
+
+      <div class="complaint-card" style="opacity:0.7;">
+        <div class="complaint-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="badge badge-green">Resolved</span>
+              <span class="badge badge-grey">Technical</span>
+              <span class="complaint-id">CMP-001 · Filed: Apr 4, 2025 16:00</span>
+            </div>
+            <div style="font-weight:600;font-size:14px;">EVM technical fault at PS-003 (Tambaram)</div>
+          </div>
+          <button class="btn btn-sm btn-outline">Resolved</button>
+        </div>
+        <div class="complaint-desc">Electronic Voting Machine malfunction reported. Maintenance team dispatched. Machine replaced within 2 hours. Resolved by ST-002.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ AUDIT REPORTS ═══ -->
+  <div class="page" id="page-audit">
+    <div class="page-body">
+      <div class="page-header">
+        <div>
+          <div class="page-heading">Audit Reports</div>
+          <div class="page-desc">Compliance and transparency documentation</div>
+        </div>
+        <button class="btn btn-accent" onclick="openModal('modal-audit')">+ Generate Report</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">All Audit Reports</div>
+          <select class="form-control" style="width:160px;">
+            <option>All Elections</option>
+            <option>EL-2025-001</option>
+            <option>EL-2024-003</option>
+          </select>
+        </div>
+        <div class="card-body" style="padding-top:8px;padding-bottom:8px;">
+          <div class="audit-row">
+            <div class="audit-icon">📋</div>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:13px;">Voter Registration Summary — EL-2025-001</div>
+              <div style="font-size:11px;color:var(--steel-mid);">Generated by ST-001 · Apr 4, 2025 · Detailed</div>
+            </div>
+            <span class="badge badge-green">Final</span>
+            <button class="btn btn-sm btn-outline" onclick="showToast('Report downloaded')">Download</button>
+          </div>
+          <div class="audit-row">
+            <div class="audit-icon">🗳️</div>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:13px;">Polling Station Readiness Report</div>
+              <div style="font-size:11px;color:var(--steel-mid);">Generated by ST-002 · Apr 4, 2025 · Summary</div>
+            </div>
+            <span class="badge badge-green">Final</span>
+            <button class="btn btn-sm btn-outline" onclick="showToast('Report downloaded')">Download</button>
+          </div>
+          <div class="audit-row">
+            <div class="audit-icon">📊</div>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:13px;">Preliminary Vote Count Audit — EL-2025-001</div>
+              <div style="font-size:11px;color:var(--steel-mid);">Generated by ST-001 · Apr 7, 2025 · Detailed</div>
+            </div>
+            <span class="badge badge-yellow">Draft</span>
+            <button class="btn btn-sm btn-outline" onclick="showToast('Report downloaded')">Download</button>
+          </div>
+          <div class="audit-row">
+            <div class="audit-icon">⚖️</div>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:13px;">Complaint Resolution Log — EL-2025-001</div>
+              <div style="font-size:11px;color:var(--steel-mid);">Generated by ST-003 · Apr 6, 2025 · Summary</div>
+            </div>
+            <span class="badge badge-yellow">Draft</span>
+            <button class="btn btn-sm btn-outline" onclick="showToast('Report downloaded')">Download</button>
+          </div>
+          <div class="audit-row">
+            <div class="audit-icon">📁</div>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:13px;">Post-Election Full Audit — EL-2024-003</div>
+              <div style="font-size:11px;color:var(--steel-mid);">Generated by ST-002 · May 12, 2024 · Detailed</div>
+            </div>
+            <span class="badge badge-green">Final</span>
+            <button class="btn btn-sm btn-outline" onclick="showToast('Report downloaded')">Download</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- New Election -->
+<div class="modal-overlay" id="modal-new-election">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create New Election</div>
+      <button class="modal-close" onclick="closeModal('modal-new-election')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label">Election Name</label>
+          <input class="form-control" type="text" placeholder="e.g. General Assembly Election 2025">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Election Type</label>
+          <select class="form-control"><option>General</option><option>By-Election</option><option>Local Body</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Election Date</label>
+          <input class="form-control" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomination Start</label>
+          <input class="form-control" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomination Deadline</label>
+          <input class="form-control" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-control"><option>Upcoming</option><option>Ongoing</option><option>Completed</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-new-election')">Cancel</button>
+      <button class="btn btn-accent" onclick="closeModal('modal-new-election');showToast('Election created successfully', 'success')">Create Election</button>
+    </div>
+  </div>
+</div>
+
+<!-- Zone Modal -->
+<div class="modal-overlay" id="modal-zone">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Zone</div><button class="modal-close" onclick="closeModal('modal-zone')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Zone Name</label><input class="form-control" type="text" placeholder="e.g. Tamil Nadu"></div>
+        <div class="form-group"><label class="form-label">Zone Type</label><select class="form-control"><option>National</option><option>State</option><option>District</option></select></div>
+        <div class="form-group form-full"><label class="form-label">Parent Zone</label><select class="form-control"><option>— None (Top Level) —</option><option>India (National)</option><option>Tamil Nadu (State)</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-zone')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-zone');showToast('Zone added', 'success')">Add Zone</button></div>
+  </div>
+</div>
+
+<!-- Constituency Modal -->
+<div class="modal-overlay" id="modal-constituency">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Constituency</div><button class="modal-close" onclick="closeModal('modal-constituency')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="form-label">Constituency Name</label><input class="form-control" type="text" placeholder="e.g. Chennai Central"></div>
+        <div class="form-group"><label class="form-label">Type</label><select class="form-control"><option>General</option><option>Reserved (SC)</option><option>Reserved (ST)</option></select></div>
+        <div class="form-group"><label class="form-label">Zone</label><select class="form-control"><option>Chennai District</option><option>Chengalpattu District</option><option>Kanchipuram District</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-constituency')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-constituency');showToast('Constituency added', 'success')">Add Constituency</button></div>
+  </div>
+</div>
+
+<!-- Station Modal -->
+<div class="modal-overlay" id="modal-station">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Polling Station</div><button class="modal-close" onclick="closeModal('modal-station')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="form-label">Station Name</label><input class="form-control" type="text" placeholder="e.g. Gandhi Nagar Primary School Booth A"></div>
+        <div class="form-group form-full"><label class="form-label">Street Address</label><input class="form-control" type="text" placeholder="Street, City"></div>
+        <div class="form-group"><label class="form-label">State</label><input class="form-control" type="text" value="Tamil Nadu"></div>
+        <div class="form-group"><label class="form-label">Pincode</label><input class="form-control" type="text" placeholder="600001"></div>
+        <div class="form-group"><label class="form-label">Municipality</label><select class="form-control"><option>Chennai Corporation</option><option>Tambaram Municipality</option><option>Velachery Corporation</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select class="form-control"><option>Active</option><option>Under Maintenance</option><option>Closed</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-station')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-station');showToast('Polling station added', 'success')">Add Station</button></div>
+  </div>
+</div>
+
+<!-- Voter Modal -->
+<div class="modal-overlay" id="modal-voter">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Register Voter</div><button class="modal-close" onclick="closeModal('modal-voter')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-control" type="text"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-control" type="text"></div>
+        <div class="form-group"><label class="form-label">National ID (Aadhaar)</label><input class="form-control" type="text" placeholder="XXXX-XXXX-XXXX"></div>
+        <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label class="form-label">Gender</label><select class="form-control"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="form-group"><label class="form-label">Constituency</label><select class="form-control"><option>Chennai Central</option><option>Tambaram</option><option>Velachery</option><option>Sholinganallur</option></select></div>
+        <div class="form-group form-full"><label class="form-label">Address</label><input class="form-control" type="text" placeholder="Street, City, State, Pincode"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" type="tel"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-voter')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-voter');showToast('Voter registration submitted', 'success')">Register Voter</button></div>
+  </div>
+</div>
+
+<!-- Candidate Modal -->
+<div class="modal-overlay" id="modal-candidate">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Candidate</div><button class="modal-close" onclick="closeModal('modal-candidate')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-control" type="text"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-control" type="text"></div>
+        <div class="form-group"><label class="form-label">National ID</label><input class="form-control" type="text" placeholder="XXXX-XXXX-XXXX"></div>
+        <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label class="form-label">Political Party</label><select class="form-control"><option>DMK</option><option>AIADMK</option><option>BJP</option><option>INC</option><option>Independent</option></select></div>
+        <div class="form-group"><label class="form-label">Education</label><input class="form-control" type="text" placeholder="e.g. M.A. Political Science"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-candidate')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-candidate');showToast('Candidate added', 'success')">Add Candidate</button></div>
+  </div>
+</div>
+
+<!-- Party Modal -->
+<div class="modal-overlay" id="modal-party">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Register Political Party</div><button class="modal-close" onclick="closeModal('modal-party')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="form-label">Party Name</label><input class="form-control" type="text" placeholder="Full official name"></div>
+        <div class="form-group"><label class="form-label">Abbreviation</label><input class="form-control" type="text" placeholder="e.g. DMK"></div>
+        <div class="form-group"><label class="form-label">Founded Date</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label class="form-label">Registration Status</label><select class="form-control"><option>Registered</option><option>Unregistered</option></select></div>
+        <div class="form-group form-full"><label class="form-label">Party Symbol (path/description)</label><input class="form-control" type="text" placeholder="Symbol description or image path"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-party')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-party');showToast('Party registered', 'success')">Register Party</button></div>
+  </div>
+</div>
+
+<!-- Staff Modal -->
+<div class="modal-overlay" id="modal-staff">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Staff Member</div><button class="modal-close" onclick="closeModal('modal-staff')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-control" type="text"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-control" type="text"></div>
+        <div class="form-group"><label class="form-label">Role</label><select class="form-control"><option>Presiding Officer</option><option>Counting Officer</option><option>Support Staff</option><option>Returning Officer</option></select></div>
+        <div class="form-group"><label class="form-label">Assigned Station</label><select class="form-control"><option>PS-001 Gandhi Nagar</option><option>PS-002 Anna Salai</option><option>PS-004 Velachery</option></select></div>
+        <div class="form-group form-full"><label class="form-label">Election Assignment</label><select class="form-control"><option>EL-2025-001 General Assembly 2025</option><option>EL-2025-002 Local Body</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-staff')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-staff');showToast('Staff member added', 'success')">Add Staff</button></div>
+  </div>
+</div>
+
+<!-- Nomination Modal -->
+<div class="modal-overlay" id="modal-nomination">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">File Nomination</div><button class="modal-close" onclick="closeModal('modal-nomination')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="form-label">Candidate</label><select class="form-control"><option>Arumugam R. (CAND-001)</option><option>Vijaya Priya (CAND-002)</option><option>Sundar Kannan (CAND-003)</option></select></div>
+        <div class="form-group"><label class="form-label">Election</label><select class="form-control"><option>EL-2025-001 General Assembly</option><option>EL-2025-002 Local Body</option></select></div>
+        <div class="form-group"><label class="form-label">Constituency</label><select class="form-control"><option>Chennai Central</option><option>Tambaram</option><option>Velachery</option></select></div>
+        <div class="form-group"><label class="form-label">Submission Date</label><input class="form-control" type="date"></div>
+        <div class="form-group form-full"><label class="form-label">Reviewing Officer</label><select class="form-control"><option>ST-001 Periasamy G.</option><option>ST-002 Kavitha Rajan</option><option>ST-003 Balaji Moorthy</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-nomination')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-nomination');showToast('Nomination filed successfully', 'success')">File Nomination</button></div>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="modal-reject">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header"><div class="modal-title">Reject Nomination</div><button class="modal-close" onclick="closeModal('modal-reject')">×</button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Rejection Reason</label>
+        <textarea class="form-control" placeholder="State the reason for rejection…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-reject')">Cancel</button><button class="btn btn-accent" style="background:var(--accent);" onclick="closeModal('modal-reject');showToast('Nomination rejected', 'error')">Confirm Rejection</button></div>
+  </div>
+</div>
+
+<!-- Vote Modal -->
+<div class="modal-overlay" id="modal-vote">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><div class="modal-title">Record Vote Cast</div><button class="modal-close" onclick="closeModal('modal-vote')">×</button></div>
+    <div class="modal-body">
+      <div style="background:var(--gold-light);border:1px solid var(--gold);padding:10px 12px;border-radius:var(--radius);font-size:12px;color:#7a5c00;margin-bottom:16px;">
+        ⚠️ Only voter presence is recorded. Vote choice is never stored.
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Voter ID</label><input class="form-control" type="text" placeholder="V-XXXXX"></div>
+        <div class="form-group"><label class="form-label">Election</label><select class="form-control"><option>EL-2025-001 General Assembly</option></select></div>
+        <div class="form-group form-full"><label class="form-label">Polling Station</label><select class="form-control"><option>PS-001 Gandhi Nagar</option><option>PS-002 Anna Salai</option><option>PS-004 Velachery</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-vote')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-vote');showToast('Vote recorded — choice not stored', 'success')">Record Vote</button></div>
+  </div>
+</div>
+
+<!-- Complaint Modal -->
+<div class="modal-overlay" id="modal-complaint">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">File Complaint</div><button class="modal-close" onclick="closeModal('modal-complaint')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Complaint Type</label><select class="form-control"><option>Fraud</option><option>Irregularity</option><option>Violence</option><option>Technical</option><option>Other</option></select></div>
+        <div class="form-group"><label class="form-label">Election</label><select class="form-control"><option>EL-2025-001</option><option>EL-2025-002</option></select></div>
+        <div class="form-group"><label class="form-label">Constituency</label><select class="form-control"><option>Chennai Central</option><option>Tambaram</option><option>Velachery</option></select></div>
+        <div class="form-group"><label class="form-label">Filed By (Person ID)</label><input class="form-control" type="text" placeholder="P-XXXXX"></div>
+        <div class="form-group form-full"><label class="form-label">Description</label><textarea class="form-control" placeholder="Describe the complaint in detail…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-complaint')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-complaint');showToast('Complaint filed and logged', 'success')">File Complaint</button></div>
+  </div>
+</div>
+
+<!-- Audit Modal -->
+<div class="modal-overlay" id="modal-audit">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Generate Audit Report</div><button class="modal-close" onclick="closeModal('modal-audit')">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Election</label><select class="form-control"><option>EL-2025-001 General Assembly</option><option>EL-2024-003 Lok Sabha 2024</option></select></div>
+        <div class="form-group"><label class="form-label">Report Type</label><select class="form-control"><option>Summary</option><option>Detailed</option></select></div>
+        <div class="form-group"><label class="form-label">Generated By (Staff ID)</label><select class="form-control"><option>ST-001 Periasamy G.</option><option>ST-002 Kavitha Rajan</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select class="form-control"><option>Draft</option><option>Final</option></select></div>
+        <div class="form-group form-full"><label class="form-label">Report Content / Notes</label><textarea class="form-control" placeholder="Summary notes or file path…"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-audit')">Cancel</button><button class="btn btn-accent" onclick="closeModal('modal-audit');showToast('Audit report generated', 'success')">Generate Report</button></div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  // Navigation
+  function navigate(page, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    if (el) el.classList.add('active');
+    const titles = {
+      dashboard: 'Dashboard', zones: 'Zones', constituencies: 'Constituencies',
+      polling: 'Polling Stations', voters: 'Voter Registry', candidates: 'Candidates',
+      parties: 'Political Parties', staff: 'Staff & Observers', elections: 'Elections',
+      nominations: 'Nominations', voting: 'Voting Records', results: 'Results',
+      complaints: 'Complaints', audit: 'Audit Reports'
+    };
+    document.getElementById('topbar-title').textContent = titles[page] || page;
+  }
+
+  // Tabs
+  function switchTab(el, tabId) {
+    const parent = el.closest('.page');
+    parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    parent.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    parent.getElementById ? parent.getElementById(tabId).classList.add('active') : document.getElementById(tabId).classList.add('active');
+  }
+
+  // Modals
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  });
+
+  // Toast
+  function showToast(msg, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type !== 'success' ? type : ''}`;
+    toast.innerHTML = `<span>${type === 'success' ? '✓' : type === 'error' ? '✕' : '⚠'}</span><span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+  }
+
+  // Table filter
+  function filterTable(input, tableId) {
+    const q = input.value.toLowerCase();
+    const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+    rows.forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
